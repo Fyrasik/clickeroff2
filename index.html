@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>F-Clicker Pro</title>
+<style>
+  body {
+    background-color: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 10px;
+    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    min-height: 100vh;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 10px;
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 15px;
+    margin-bottom: 20px;
+    border: 1px solid #333;
+  }
+  .title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  }
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .profile img {
+    width: 40px; 
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #ffd700;
+  }
+  .coins {
+    font-size: 32px;
+    margin: 20px 0;
+    text-align: center;
+    font-weight: bold;
+    background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    animation: shine 2s ease-in-out infinite alternate;
+  }
+  @keyframes shine {
+    0% { filter: brightness(1); }
+    100% { filter: brightness(1.3); }
+  }
+  .character-container {
+    display: flex;
+    justify-content: center;
+    margin: 30px 0;
+  }
+  .character {
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a2a2a 0%, #000 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    border: 4px solid #ffd700;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+  .character:active {
+    transform: scale(0.95);
+  }
+  .character img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 30px 0;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    background: rgba(40, 40, 40, 0.8);
+    padding: 10px 15px;
+    border-radius: 10px;
+    border: 1px solid #333;
+  }
+  .stat img {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    filter: invert(1);
+  }
+  
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .tab {
+    background: rgba(40, 40, 40, 0.8);
+    border: 1px solid #333;
+    padding: 12px 5px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s ease;
+    font-size: 0.9em;
+  }
+  .tab.active {
+    background: rgba(255, 215, 0, 0.2);
+    border-color: #ffd700;
+  }
+  .tab:hover {
+    background: rgba(255, 215, 0, 0.1);
+  }
+  
+  /* Tab Content - теперь отдельные страницы */
+  .page {
+    display: none;
+    background: rgba(40, 40, 40, 0.8);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #333;
+    margin-top: 20px;
+    min-height: 400px;
+  }
+  .page.active {
+    display: block;
+  }
+  
+  /* Clicker Page */
+  .clicker-page {
+    text-align: center;
+  }
+  .click-instruction {
+    font-size: 18px;
+    margin-top: 20px;
+    color: #ffd700;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+  }
+  
+  /* Upgrades Page */
+  .upgrades-page {
+    text-align: center;
+  }
+  .upgrades-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .upgrade-item {
+    background: rgba(50, 50, 50, 0.8);
+    padding: 20px 15px;
+    border-radius: 10px;
+    border: 1px solid #444;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .upgrade-item:hover {
+    background: rgba(255, 215, 0, 0.1);
+    border-color: #ffd700;
+    transform: translateY(-2px);
+  }
+  .upgrade-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .upgrade-item.disabled:hover {
+    transform: none;
+    background: rgba(50, 50, 50, 0.8);
+    border-color: #444;
+  }
+  .upgrade-name {
+    font-weight: bold;
+    color: #ffd700;
+    font-size: 1.1em;
+    margin-bottom: 8px;
+  }
+  .upgrade-cost {
+    color: #ffd700;
+    font-size: 0.9em;
+    margin-bottom: 5px;
+  }
+  .upgrade-description {
+    font-size: 0.8em;
+    opacity: 0.8;
+    margin-bottom: 5px;
+  }
+  .upgrade-level {
+    font-size: 0.8em;
+    color: #888;
+  }
+  
+  /* Leaderboard Page */
+  .leaderboard-page {
+    text-align: center;
+  }
+  .leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    border-bottom: 1px solid #333;
+    background: rgba(40, 40, 40, 0.8);
+    margin: 8px 0;
+    border-radius: 8px;
+    align-items: center;
+  }
+  .leaderboard-item.you {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid #ffd700;
+  }
+  .player-rank {
+    font-weight: bold;
+    width: 30px;
+    color: #ffd700;
+  }
+  .player-name {
+    flex: 1;
+    text-align: left;
+    margin-left: 10px;
+  }
+  .player-score {
+    color: #ffd700;
+    font-weight: bold;
+  }
+  
+  /* Bonuses Page */
+  .bonuses-page {
+    text-align: center;
+  }
+  .bonus-item {
+    background: rgba(50, 50, 50, 0.8);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid #444;
+  }
+  .bonus-item:hover {
+    background: rgba(255, 215, 0, 0.1);
+    border-color: #ffd700;
+    transform: translateY(-2px);
+  }
+  .bonus-item.claimed {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .bonus-item.claimed:hover {
+    transform: none;
+    background: rgba(50, 50, 50, 0.8);
+    border-color: #444;
+  }
+  .bonus-reward {
+    color: #ffd700;
+    font-weight: bold;
+    font-size: 1.2em;
+    margin: 10px 0;
+  }
+
+  /* Notification System */
+  .notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 300px;
+  }
+
+  .notification {
+    background: rgba(40, 40, 40, 0.95);
+    color: #fff;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border-left: 4px solid #ffd700;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #333;
+  }
+
+  .notification.show {
+    transform: translateX(0);
+  }
+
+  .notification.success {
+    border-left-color: #ffd700;
+  }
+
+  .notification.error {
+    border-left-color: #ff4444;
+  }
+
+  .notification.info {
+    border-left-color: #4488ff;
+  }
+
+  .notification.warning {
+    border-left-color: #ffaa00;
+  }
+
+  .notification-icon {
+    font-size: 20px;
+  }
+
+  .notification-content {
+    flex: 1;
+  }
+
+  .notification-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #ffd700;
+  }
+
+  .notification-message {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+
+  .notification-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    opacity: 0.7;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    color: #fff;
+  }
+
+  .notification-close:hover {
+    opacity: 1;
+    color: #ffd700;
+  }
+
+  .coin-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<!-- Notification Container -->
+<div class="notification-container" id="notificationContainer">
+  <!-- Notifications will be added here dynamically -->
+</div>
+
+<div class="header">
+  <div class="title">F-Clicker Pro</div>
+  <div class="profile">
+    <img src="https://via.placeholder.com/40/ffd700/000?text=F" alt="Профиль" />
+    <div>Игрок</div>
+  </div>
+</div>
+
+<div class="coins">
+  <div id="balance">0 <span style="color: #ffd700">Fcoin</span></div>
+</div>
+
+<!-- Clicker Page -->
+<div class="page active" id="clicker-page">
+  <div class="clicker-page">
+    <div class="character-container">
+      <div class="character" onclick="handleClick()">
+        <img src="https://pixsafe.online/view?id=RSaco" alt="Кликер" id="clickImage" />
+        <div class="coin-label">Fcoin</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <img src="https://img.icons8.com/ios/50/ffffff/lightning-bolt.png" alt="Энергия"/>
+        <div id="clickPower">Сила: 1</div>
+      </div>
+      <div class="stat">
+        <img src="https://img.icons8.com/ios/50/ffffff/rocket.png" alt="Ускорить"/>
+        <div id="totalClicks">Кликов: 0</div>
+      </div>
+    </div>
+    <div class="click-instruction">Кликай на картинку чтобы зарабатывать Fcoin! 🎯</div>
+  </div>
+</div>
+
+<!-- Upgrades Page -->
+<div class="page" id="upgrades-page">
+  <div class="upgrades-page">
+    <h3 style="color: #ffd700; margin-bottom: 20px;">⚡ Улучшения</h3>
+    <div class="upgrades-grid" id="upgradesGrid">
+      <!-- Upgrades will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Leaderboard Page -->
+<div class="page" id="leaderboard-page">
+  <div class="leaderboard-page">
+    <h3 style="color: #ffd700; margin-bottom: 20px;">🏆 Топ игроков</h3>
+    <div class="leaderboard-list" id="leaderboardList">
+      <div class="leaderboard-item">
+        <div class="player-rank">1</div>
+        <div class="player-name">ProGamer</div>
+        <div class="player-score">15,000 Fcoin</div>
+      </div>
+      <div class="leaderboard-item">
+        <div class="player-rank">2</div>
+        <div class="player-name">ClickMaster</div>
+        <div class="player-score">12,000 Fcoin</div>
+      </div>
+      <div class="leaderboard-item you">
+        <div class="player-rank">3</div>
+        <div class="player-name">Вы</div>
+        <div class="player-score" id="playerScore">0 Fcoin</div>
+      </div>
+      <div class="leaderboard-item">
+        <div class="player-rank">4</div>
+        <div class="player-name">TapKing</div>
+        <div class="player-score">9,800 Fcoin</div>
+      </div>
+      <div class="leaderboard-item">
+        <div class="player-rank">5</div>
+        <div class="player-name">F_Clicker</div>
+        <div class="player-score">7,500 Fcoin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bonuses Page -->
+<div class="page" id="bonuses-page">
+  <div class="bonuses-page">
+    <h3 style="color: #ffd700; margin-bottom: 20px;">🎁 Бонусы</h3>
+    <div class="bonus-item" onclick="claimBonus(2000, 'youtube')">
+      <div style="font-weight:bold; font-size: 1.1em;">📺 Подписка на YouTube</div>
+      <div class="bonus-reward">+2,000 Fcoin</div>
+      <div>Подпишись на наш канал и получи награду!</div>
+    </div>
+    <div class="bonus-item" onclick="claimBonus(500, 'daily')">
+      <div style="font-weight:bold; font-size: 1.1em;">📅 Ежедневный бонус</div>
+      <div class="bonus-reward">+500 Fcoin</div>
+      <div>Заходи каждый день за новой наградой!</div>
+    </div>
+    <div class="bonus-item" onclick="claimBonus(1000, 'friend')">
+      <div style="font-weight:bold; font-size: 1.1em;">👥 Пригласи друга</div>
+      <div class="bonus-reward">+1,000 Fcoin</div>
+      <div>Поделись игрой с друзьями!</div>
+    </div>
+    <div class="bonus-item" onclick="claimBonus(300, 'social')">
+      <div style="font-weight:bold; font-size: 1.1em;">📱 Соцсети</div>
+      <div class="bonus-reward">+300 Fcoin</div>
+      <div>Подпишись на наши соцсети</div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="tabs">
+  <div class="tab active" onclick="showPage('clicker')">🎮 Кликер</div>
+  <div class="tab" onclick="showPage('upgrades')">⚡ Улучшения</div>
+  <div class="tab" onclick="showPage('leaderboard')">🏆 Топ</div>
+  <div class="tab" onclick="showPage('bonuses')">🎁 Бонусы</div>
+</div>
+
+<script>
+  let balance = 0;
+  let clickPower = 1;
+  let totalClicks = 0;
+  let autoClicker = 0;
+  let claimedBonuses = [];
+
+  // Система улучшений
+  const upgradesData = [
+    {
+      id: 1,
+      name: "💪 Усиленный палец",
+      cost: 200,
+      power: 1,
+      description: "+1 к силе клика",
+      level: 0,
+      maxLevel: 100
+    },
+    {
+      id: 2,
+      name: "🚀 Автокликер",
+      cost: 1000,
+      power: 0,
+      description: "+1 автоклик в секунду",
+      level: 0,
+      maxLevel: 50
+    },
+    {
+      id: 3,
+      name: "⚡ Мега-клик",
+      cost: 1500,
+      power: 5,
+      description: "+5 к силе клика",
+      level: 0,
+      maxLevel: 30
+    },
+    {
+      id: 4,
+      name: "🔮 Магический палец",
+      cost: 2000,
+      power: 10,
+      description: "+10 к силе клика",
+      level: 0,
+      maxLevel: 15
+    },
+    {
+      id: 5,
+      name: "🏭 Фабрика кликов",
+      cost: 3000,
+      power: 0,
+      description: "+5 автокликов в секунду",
+      level: 0,
+      maxLevel: 10
+    },
+    {
+      id: 6,
+      name: "🌟 Ультимативный клик",
+      cost: 8000,
+      power: 25,
+      description: "+25 к силе клика",
+      level: 0,
+      maxLevel: 10
+    }
+  ];
+
+  // Notification System
+  function showNotification(title, message, type = 'success') {
+    const container = document.getElementById('notificationContainer');
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    
+    const icons = {
+      success: '✅',
+      error: '❌',
+      info: 'ℹ️',
+      warning: '⚠️'
+    };
+
+    notification.innerHTML = `
+      <div class="notification-icon">${icons[type]}</div>
+      <div class="notification-content">
+        <div class="notification-title">${title}</div>
+        <div class="notification-message">${message}</div>
+      </div>
+      <button class="notification-close" onclick="this.parentElement.remove()">×</button>
+    `;
+
+    container.appendChild(notification);
+
+    setTimeout(() => {
+      notification.classList.add('show');
+    }, 100);
+
+    setTimeout(() => {
+      if (notification.parentElement) {
+        notification.classList.remove('show');
+        setTimeout(() => {
+          if (notification.parentElement) {
+            notification.remove();
+          }
+        }, 300);
+      }
+    }, 5000);
+  }
+
+  function handleClick() {
+    balance += clickPower;
+    totalClicks++;
+    updateDisplay();
+  }
+
+  function updateDisplay() {
+    document.getElementById('balance').innerHTML = balance.toLocaleString() + ' <span style="color: #ffd700">Fcoin</span>';
+    document.getElementById('clickPower').textContent = 'Сила: ' + clickPower;
+    document.getElementById('totalClicks').textContent = 'Кликов: ' + totalClicks;
+    document.getElementById('playerScore').textContent = balance.toLocaleString() + ' Fcoin';
+    renderUpgrades();
+  }
+
+  function showPage(pageName) {
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.remove('active');
+    });
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.classList.remove('active');
+    });
+
+    // Show selected page
+    document.getElementById(pageName + '-page').classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function renderUpgrades() {
+    const container = document.getElementById('upgradesGrid');
+    container.innerHTML = '';
+
+    upgradesData.forEach(upgrade => {
+      const canAfford = balance >= upgrade.cost;
+      const isMaxLevel = upgrade.level >= upgrade.maxLevel;
+      
+      const element = document.createElement('div');
+      element.className = `upgrade-item ${!canAfford || isMaxLevel ? 'disabled' : ''}`;
+      element.onclick = () => !isMaxLevel && canAfford && buyUpgrade(upgrade.id);
+      
+      element.innerHTML = `
+        <div class="upgrade-name">${upgrade.name}</div>
+        <div class="upgrade-cost">${upgrade.cost} Fcoin</div>
+        <div class="upgrade-description">${upgrade.description}</div>
+        <div class="upgrade-level">Ур. ${upgrade.level}/${upgrade.maxLevel}</div>
+      `;
+      
+      container.appendChild(element);
+    });
+  }
+
+  function buyUpgrade(upgradeId) {
+    const upgrade = upgradesData.find(u => u.id === upgradeId);
+    
+    if (!upgrade || balance < upgrade.cost || upgrade.level >= upgrade.maxLevel) {
+      return;
+    }
+    
+    balance -= upgrade.cost;
+    upgrade.level++;
+    
+    if (upgrade.power > 0) {
+      clickPower += upgrade.power;
+    } else {
+      autoClicker += 1;
+    }
+    
+    // Увеличиваем стоимость для следующего уровня
+    upgrade.cost = Math.floor(upgrade.cost * 1.5);
+    
+    updateDisplay();
+    showNotification('Улучшение куплено!', `${upgrade.name} улучшено до уровня ${upgrade.level}!`, 'success');
+  }
+
+  function claimBonus(amount, bonusType) {
+    if (claimedBonuses.includes(bonusType)) {
+      showNotification('Бонус уже получен', 'Этот бонус можно получить только один раз', 'warning');
+      return;
+    }
+    
+    balance += amount;
+    claimedBonuses.push(bonusType);
+    updateDisplay();
+    
+    let message = '';
+    switch(bonusType) {
+      case 'youtube':
+        message = 'Подпишись на наш YouTube канал!';
+        window.open('https://youtube.com', '_blank');
+        break;
+      case 'daily':
+        message = 'Возвращайся завтра за новым бонусом!';
+        break;
+      case 'friend':
+        message = 'Поделись игрой с друзьями!';
+        break;
+      case 'social':
+        message = 'Подпишись на наши соцсети!';
+        break;
+    }
+    
+    showNotification('Бонус получен!', `+${amount.toLocaleString()} Fcoin! ${message}`, 'success');
+  }
+
+  // Автокликер функция
+  function autoClick() {
+    if (autoClicker > 0) {
+      balance += autoClicker;
+      totalClicks += autoClicker;
+      updateDisplay();
+    }
+  }
+
+  // Автокликер каждую секунду
+  setInterval(autoClick, 1000);
+
+  // Показываем приветственное уведомление при загрузке
+  window.addEventListener('load', function() {
+    setTimeout(() => {
+      showNotification('Добро пожаловать!', 'Кликай на картинку чтобы зарабатывать Fcoin!', 'info');
+    }, 1000);
+    renderUpgrades();
+  });
+
+  // Initialize
+  updateDisplay();
+</script>
+
+</body>
+</html>
